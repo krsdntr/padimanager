@@ -9,6 +9,8 @@ export type Variety = {
   yield_potential: string;
   elevation_suitability: string;
   resistance: string[];
+  rice_texture?: string;
+  recommended_season?: string;
 };
 
 export type PestDisease = {
@@ -38,6 +40,9 @@ export type Fertilizer = {
   field_summary?: string;
   affected_parts?: PlantPart[];
   symptom_tags?: string[];
+  nutrient_content?: string;
+  popular_brands?: string[];
+  subsidy_info?: string;
 };
 
 export type AreaUnit = 'ha' | 'm2' | 'are' | 'bata' | 'rantai' | 'bahu';

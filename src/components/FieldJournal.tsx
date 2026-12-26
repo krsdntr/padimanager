@@ -19,6 +19,7 @@ import { useStore } from '../store/useStore';
 import { FieldLogType } from '../types';
 import { PESTICIDE_CATALOG, checkPesticideRotation } from '../lib/pesticideUtils';
 import { compressImageFile } from '../lib/imageUtils';
+import { useScrollLock } from '../lib/useScrollLock';
 
 const LOG_META: Record<
   FieldLogType,
@@ -64,6 +65,7 @@ export default function FieldJournal() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [zoomPhoto, setZoomPhoto] = useState<string | null>(null);
+  useScrollLock(Boolean(zoomPhoto), () => setZoomPhoto(null));
   const [isCompressing, setIsCompressing] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -283,7 +285,7 @@ export default function FieldJournal() {
                 <option value="">-- Pilih Cepat dari Katalog Bahan Aktif --</option>
                 {PESTICIDE_CATALOG.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.activeIngredient} ({item.iracGroup}) — {item.target}
+                    {item.activeIngredient} ({item.iracGroup}) — {item.exampleBrands.slice(0, 2).join(', ')}
                   </option>
                 ))}
               </select>
@@ -525,7 +527,7 @@ export default function FieldJournal() {
       {zoomPhoto && (
         <div
           onClick={() => setZoomPhoto(null)}
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 p-4 overscroll-contain"
         >
           <button
             onClick={() => setZoomPhoto(null)}

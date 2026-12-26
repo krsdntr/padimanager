@@ -404,7 +404,7 @@ export default function Settings({ onNavigateToLanding }: SettingsProps) {
               </div>
               <div>
                 <h3 className="text-xl font-black text-stone-900">PadiManager</h3>
-                <p className="text-sm font-medium text-emerald-600">Versi 1.2.0</p>
+                <p className="text-sm font-medium text-emerald-600">Versi 1.2.1</p>
               </div>
             </div>
 

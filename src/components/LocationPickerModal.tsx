@@ -1,8 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { X, MapPin, Navigation, Search, Loader2, Check, Globe } from 'lucide-react';
 import { INDONESIA_REGIONS, RegionItem } from '../data/regions';
 import { useLocationStore } from '../store/locationStore';
 import { useWeatherStore } from '../store/weatherStore';
+import { useScrollLock } from '../lib/useScrollLock';
 
 interface LocationPickerModalProps {
   onClose: () => void;
@@ -18,12 +19,7 @@ export default function LocationPickerModal({ onClose }: LocationPickerModalProp
   const [isSearchingRemote, setIsSearchingRemote] = useState(false);
   const [remoteError, setRemoteError] = useState<string | null>(null);
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, []);
+  useScrollLock(true, onClose);
 
   const filteredLocal = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -89,8 +85,14 @@ export default function LocationPickerModal({ onClose }: LocationPickerModalProp
     Math.abs(region.lat - lat) < 0.01 && Math.abs(region.lon - lon) < 0.01;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-[28px] bg-white p-5 shadow-2xl max-h-[88vh] flex flex-col">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4 overscroll-contain"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-[28px] bg-white p-5 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="mb-4 flex items-center justify-between shrink-0">
           <div>
@@ -160,7 +162,7 @@ export default function LocationPickerModal({ onClose }: LocationPickerModalProp
         </div>
 
         {/* List */}
-        <div className="flex-1 overflow-y-auto pr-1 space-y-1.5 min-h-[180px]">
+        <div className="flex-1 overflow-y-auto overscroll-contain pr-1 space-y-1.5 min-h-[180px]">
           <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-stone-400">
             Sentra Padi Indonesia (Tersedia Offline)
           </p>

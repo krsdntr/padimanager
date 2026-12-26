@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useStore } from '../store/useStore';
 import { VARIETIES } from '../data/knowledgeBase';
 import {
@@ -20,6 +20,7 @@ import {
   convertAreaToHa,
   convertHaToSqm,
 } from '../lib/agronomyUtils';
+import { useScrollLock } from '../lib/useScrollLock';
 
 interface NewCycleModalProps {
   onClose: () => void;
@@ -50,12 +51,7 @@ export default function NewCycleModal({ onClose, editingCycle }: NewCycleModalPr
   const [notes, setNotes] = useState(editingCycle?.notes || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, []);
+  useScrollLock(true, onClose);
 
   const selectedVariety = useMemo(
     () => VARIETIES.find((v) => v.id === varietyId) || VARIETIES[0],
@@ -115,11 +111,17 @@ export default function NewCycleModal({ onClose, editingCycle }: NewCycleModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-[32px] bg-white shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 pt-6 pb-4 bg-white border-b border-stone-100 shrink-0">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4 overscroll-contain"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-[28px] bg-white shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-5 pt-5 pb-3.5 bg-white border-b border-stone-100 shrink-0">
           <div>
-            <h2 className="text-2xl font-bold text-stone-900">
+            <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
               {editingCycle ? 'Edit Siklus Tanam' : 'Tambah Petak / Siklus'}
             </h2>
             {!editingCycle && activeCycles.length > 0 && (
@@ -130,14 +132,17 @@ export default function NewCycleModal({ onClose, editingCycle }: NewCycleModalPr
           </div>
           <button
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-stone-500 transition-colors hover:bg-stone-200 shrink-0"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-500 transition-colors hover:bg-stone-200 shrink-0"
             aria-label="Tutup"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5 overflow-y-auto scrollbar-hide flex-1">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 px-5 py-4 overflow-y-auto overscroll-contain scrollbar-hide flex-1"
+        >
           {/* Field Name */}
           <div className="space-y-1.5">
             <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-stone-400">

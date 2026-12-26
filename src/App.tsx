@@ -134,7 +134,7 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto pb-24">
+      <main id="app-main-scroll" className="flex-1 overflow-y-auto pb-24">
         <div className="mx-auto max-w-5xl">
           <Suspense fallback={<TabFallback />}>
             {activeTab === 'home' && (

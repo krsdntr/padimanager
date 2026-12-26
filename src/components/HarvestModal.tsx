@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { X, Sprout, AlertTriangle, TrendingUp, Scale } from 'lucide-react';
 import { format } from 'date-fns';
 import { GrainType, PlantingCycle } from '../types';
 import { useStore } from '../store/useStore';
 import { useMarketStore } from '../store/marketStore';
 import { VARIETIES } from '../data/knowledgeBase';
+import { useScrollLock } from '../lib/useScrollLock';
 
 interface HarvestModalProps {
   cycle: PlantingCycle;
@@ -32,12 +33,7 @@ export default function HarvestModal({ cycle, onClose }: HarvestModalProps) {
   const [abortReason, setAbortReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, []);
+  useScrollLock(true, onClose);
 
   // Update default selling price when grain type changes
   const handleGrainTypeChange = (next: GrainType) => {
@@ -113,9 +109,15 @@ export default function HarvestModal({ cycle, onClose }: HarvestModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-[32px] bg-white p-6 shadow-2xl max-h-[92vh] overflow-y-auto scrollbar-hide">
-        <div className="mb-4 flex items-start justify-between gap-2">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4 overscroll-contain"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-md rounded-[28px] bg-white shadow-2xl max-h-[92vh] flex flex-col overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="px-5 pt-5 pb-3 border-b border-stone-100 shrink-0 flex items-start justify-between gap-2">
           <div>
             <h2 className="text-xl font-bold text-stone-900">Tutup Siklus Tanam</h2>
             <p className="text-xs text-stone-500 mt-0.5">
@@ -131,6 +133,8 @@ export default function HarvestModal({ cycle, onClose }: HarvestModalProps) {
             <X size={18} />
           </button>
         </div>
+
+        <div className="px-5 py-4 overflow-y-auto overscroll-contain scrollbar-hide flex-1">
 
         {/* Mode Switcher */}
         <div className="mb-5 grid grid-cols-2 gap-2 rounded-2xl bg-stone-100 p-1">
@@ -170,7 +174,7 @@ export default function HarvestModal({ cycle, onClose }: HarvestModalProps) {
                   required
                   value={harvestDate}
                   onChange={(e) => setHarvestDate(e.target.value)}
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -180,7 +184,7 @@ export default function HarvestModal({ cycle, onClose }: HarvestModalProps) {
                 <select
                   value={grainType}
                   onChange={(e) => handleGrainTypeChange(e.target.value as GrainType)}
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm focus:border-emerald-500 focus:outline-none"
                 >
                   <option value="GKP">GKP (Kering Panen)</option>
                   <option value="GKG">GKG (Kering Giling)</option>
@@ -345,6 +349,7 @@ export default function HarvestModal({ cycle, onClose }: HarvestModalProps) {
             </button>
           </form>
         )}
+        </div>
       </div>
     </div>
   );

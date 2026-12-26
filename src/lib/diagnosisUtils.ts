@@ -1,5 +1,6 @@
 import { FERTILIZERS, PESTS_DISEASES } from '../data/knowledgeBase';
 import { Fertilizer, PestDisease, PlantPart, Variety } from '../types';
+import { PesticideOption } from './pesticideUtils';
 
 export const PLANT_PARTS: { id: PlantPart; label: string; desc: string }[] = [
   { id: 'daun', label: 'Daun', desc: 'Kuning, bercak, kering, atau terbakar' },
@@ -126,7 +127,15 @@ function matchesQuery(fields: (string | string[] | undefined)[], query: string):
 export function searchVarieties(items: Variety[], query: string): Variety[] {
   return items.filter((v) =>
     matchesQuery(
-      [v.name, v.category, v.description, v.elevation_suitability, v.resistance],
+      [
+        v.name,
+        v.category,
+        v.description,
+        v.elevation_suitability,
+        v.resistance,
+        v.rice_texture,
+        v.recommended_season,
+      ],
       query
     )
   );
@@ -161,6 +170,26 @@ export function searchFertilizers(items: Fertilizer[], query: string): Fertilize
         f.deficiency_symptoms,
         f.toxicity_symptoms,
         f.application_time,
+        f.nutrient_content,
+        f.popular_brands,
+        f.subsidy_info,
+      ],
+      query
+    )
+  );
+}
+
+export function searchPesticides(items: PesticideOption[], query: string): PesticideOption[] {
+  return items.filter((p) =>
+    matchesQuery(
+      [
+        p.activeIngredient,
+        p.iracGroup,
+        p.kind,
+        p.target,
+        p.exampleBrands,
+        p.dosageGuide,
+        p.applicationNote,
       ],
       query
     )

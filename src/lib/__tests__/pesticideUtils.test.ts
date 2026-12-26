@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkPesticideRotation } from '../pesticideUtils';
+import { PESTICIDE_CATALOG, checkPesticideRotation } from '../pesticideUtils';
 import { FieldLog } from '../../types';
 
 function makeSprayLog(id: string, date: string, iracGroup: string): FieldLog {
@@ -45,5 +45,15 @@ describe('pesticideUtils', () => {
     ];
     const res = checkPesticideRotation(rotated, 'IRAC 4A');
     expect(res.status).toBe('safe');
+  });
+
+  it('menyediakan katalog pestisida lengkap beserta contoh merk dagang dan dosis', () => {
+    expect(PESTICIDE_CATALOG.length).toBe(17);
+    for (const item of PESTICIDE_CATALOG) {
+      expect(item.exampleBrands.length).toBeGreaterThan(0);
+      expect(item.dosageGuide.length).toBeGreaterThan(0);
+      expect(item.applicationNote.length).toBeGreaterThan(0);
+    }
+    expect(checkPesticideRotation([makeSprayLog('1', '2026-06-01', 'MOLL')], 'MOLL').status).toBe('safe');
   });
 });

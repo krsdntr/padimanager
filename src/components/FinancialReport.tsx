@@ -3,6 +3,7 @@ import { useStore } from '../store/useStore';
 import { VARIETIES } from '../data/knowledgeBase';
 import { Transaction, TransactionType, TransactionCategory } from '../types';
 import { buildTransactionsCsv, buildWhatsAppSummary } from '../lib/financeExport';
+import { useScrollLock } from '../lib/useScrollLock';
 import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import {
@@ -98,16 +99,12 @@ export default function FinancialReport() {
     }
   }, [pendingFinanceDraft, activeCycle, setPendingFinanceDraft]);
 
-  useEffect(() => {
-    if (isAdding) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [isAdding]);
+  const closeTxModal = () => {
+    setIsAdding(false);
+    setEditingTx(null);
+  };
+
+  useScrollLock(isAdding, closeTxModal);
 
   const categories: { value: TransactionCategory; label: string }[] = [
     { value: 'benih', label: 'Benih' },
@@ -335,58 +332,60 @@ export default function FinancialReport() {
 
   return (
     <div className="p-6">
-      <header className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <header className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-stone-900">Laporan Keuangan</h1>
           <p className="text-sm text-stone-500">
             Pantau arus kas, rincian biaya, dan profitabilitas pertanian Anda.
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
           <select
             value={filterCycleId}
             onChange={(e) => setFilterCycleId(e.target.value)}
-            className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-medium text-stone-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 max-w-[230px]"
+            className="h-10 w-full sm:w-auto sm:min-w-[210px] sm:max-w-[260px] rounded-xl border border-stone-200 bg-white px-3 text-sm font-medium text-stone-700 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 truncate"
           >
             <option value="all">Semua Siklus</option>
             {sortedCycles.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.field_name ? `${c.field_name} - ` : ''}
-                {varietiesMap[c.variety_id] || c.variety_id} ({format(parseISO(c.start_date), 'MMM yy')})
+                {varietiesMap[c.variety_id] || c.variety_id} ({format(parseISO(c.start_date), 'MMM yy', { locale: id })})
                 {c.status === 'active' ? ' • Aktif' : c.status === 'aborted' ? ' • Gagal' : ''}
               </option>
             ))}
           </select>
-          <button
-            onClick={handleExportCsv}
-            disabled={filteredTransactions.length === 0}
-            className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
-            title="Ekspor CSV (Excel)"
-          >
-            <Download size={15} className="text-emerald-600" /> CSV
-          </button>
-          <button
-            onClick={() => void handleCopyWhatsApp()}
-            className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 hover:bg-stone-50"
-            title="Salin ringkasan untuk WhatsApp"
-          >
-            {copiedWa ? (
-              <>
-                <Check size={15} className="text-emerald-600" /> Tersalin!
-              </>
-            ) : (
-              <>
-                <Share2 size={15} className="text-emerald-600" /> WA
-              </>
-            )}
-          </button>
-          <button
-            onClick={openNewModal}
-            className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-700 shadow-sm"
-          >
-            <Plus size={18} />
-            <span className="hidden sm:inline">Tambah Transaksi</span>
-          </button>
+          <div className="grid grid-cols-[auto_auto_1fr] sm:flex items-center gap-2">
+            <button
+              onClick={handleExportCsv}
+              disabled={filteredTransactions.length === 0}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 text-xs font-bold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
+              title="Ekspor CSV (Excel)"
+            >
+              <Download size={15} className="text-emerald-600" /> CSV
+            </button>
+            <button
+              onClick={() => void handleCopyWhatsApp()}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 text-xs font-bold text-stone-700 hover:bg-stone-50"
+              title="Salin ringkasan untuk WhatsApp"
+            >
+              {copiedWa ? (
+                <>
+                  <Check size={15} className="text-emerald-600" /> Tersalin
+                </>
+              ) : (
+                <>
+                  <Share2 size={15} className="text-emerald-600" /> WA
+                </>
+              )}
+            </button>
+            <button
+              onClick={openNewModal}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs sm:text-sm font-bold text-white transition-colors hover:bg-emerald-700 shadow-sm whitespace-nowrap"
+            >
+              <Plus size={17} />
+              <span>Tambah Transaksi</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -533,24 +532,49 @@ export default function FinancialReport() {
 
       {/* Add / Edit Transaction Modal */}
       {isAdding && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-[32px] bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto scrollbar-hide">
-            <div className="mb-5 flex items-center justify-between sticky top-0 bg-white z-10 pb-2">
-              <h2 className="text-xl font-bold text-stone-900">
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/40 backdrop-blur-sm p-4 overscroll-contain"
+          onClick={closeTxModal}
+        >
+          <div
+            className="w-full max-w-md rounded-[28px] bg-white shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 pt-5 pb-3.5 bg-white border-b border-stone-100 shrink-0">
+              <h2 className="text-lg sm:text-xl font-bold text-stone-900">
                 {editingTx ? 'Edit Transaksi' : 'Tambah Transaksi Baru'}
               </h2>
               <button
-                onClick={() => {
-                  setIsAdding(false);
-                  setEditingTx(null);
-                }}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-stone-500 transition-colors hover:bg-stone-200"
+                onClick={closeTxModal}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-stone-100 text-stone-500 transition-colors hover:bg-stone-200"
                 aria-label="Tutup"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-4 px-5 py-4 overflow-y-auto overscroll-contain scrollbar-hide flex-1"
+            >
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                  Siklus / Petak
+                </label>
+                <select
+                  value={formData.cycle_id}
+                  onChange={(e) => setFormData({ ...formData, cycle_id: e.target.value })}
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="">Umum (Tanpa Siklus)</option>
+                  {sortedCycles.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.field_name ? `${c.field_name} - ` : ''}
+                      {varietiesMap[c.variety_id] || c.variety_id}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
@@ -561,30 +585,9 @@ export default function FinancialReport() {
                     required
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                    Siklus / Petak
-                  </label>
-                  <select
-                    value={formData.cycle_id}
-                    onChange={(e) => setFormData({ ...formData, cycle_id: e.target.value })}
-                    className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
-                  >
-                    <option value="">Umum (Tanpa Siklus)</option>
-                    {sortedCycles.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.field_name ? `${c.field_name} - ` : ''}
-                        {varietiesMap[c.variety_id] || c.variety_id}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
                     Jenis
@@ -594,33 +597,34 @@ export default function FinancialReport() {
                     onChange={(e) =>
                       setFormData({ ...formData, type: e.target.value as TransactionType })
                     }
-                    className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="expense">Pengeluaran</option>
                     <option value="income">Pemasukan</option>
                   </select>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
-                    Kategori
-                  </label>
-                  <select
-                    value={formData.category}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        category: e.target.value as TransactionCategory,
-                      })
-                    }
-                    className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-500 mb-1.5">
+                  Kategori
+                </label>
+                <select
+                  value={formData.category}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      category: e.target.value as TransactionCategory,
+                    })
+                  }
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3 text-sm focus:border-emerald-500 focus:outline-none"
+                >
+                  {categories.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Optional Qty × Unit Price */}
@@ -628,7 +632,7 @@ export default function FinancialReport() {
                 <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
                   Rincian Qty × Harga Satuan (Opsional)
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-12 gap-2">
                   <input
                     type="number"
                     min="0"
@@ -636,12 +640,12 @@ export default function FinancialReport() {
                     placeholder="Qty"
                     value={formData.quantity}
                     onChange={(e) => handleQtyPriceChange('quantity', e.target.value)}
-                    className="rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="col-span-3 h-10 rounded-xl border border-stone-200 bg-white px-2.5 text-sm focus:border-emerald-500 focus:outline-none"
                   />
                   <select
                     value={formData.unit}
                     onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-                    className="rounded-xl border border-stone-200 bg-white px-2 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="col-span-4 h-10 rounded-xl border border-stone-200 bg-white px-2 text-sm focus:border-emerald-500 focus:outline-none"
                   >
                     {UNIT_SUGGESTIONS.map((u) => (
                       <option key={u} value={u}>
@@ -652,10 +656,10 @@ export default function FinancialReport() {
                   <input
                     type="number"
                     min="0"
-                    placeholder="Harga / unit"
+                    placeholder="Rp/unit"
                     value={formData.unit_price}
                     onChange={(e) => handleQtyPriceChange('unit_price', e.target.value)}
-                    className="rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="col-span-5 h-10 rounded-xl border border-stone-200 bg-white px-2.5 text-sm focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -671,7 +675,7 @@ export default function FinancialReport() {
                   placeholder="Contoh: 500000"
                   value={formData.amount}
                   onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm font-bold focus:border-emerald-500 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 text-sm font-bold focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
@@ -685,11 +689,11 @@ export default function FinancialReport() {
                   placeholder="Contoh: Beli pupuk Urea subsidi 4 sak"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
-              <div className="pt-2">
+              <div className="pt-1 pb-1">
                 <button
                   type="submit"
                   className="w-full py-3.5 rounded-2xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-100"

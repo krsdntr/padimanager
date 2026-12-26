@@ -136,50 +136,59 @@ export default function Dashboard({
       )}
 
       {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pt-1">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-emerald-600">
-            {activeCycle.field_name ? `${activeCycle.field_name} • ` : ''}Siklus Aktif
-          </p>
-          <h1 className="text-3xl font-black text-stone-900 leading-tight">{variety?.name}</h1>
-          <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
-            {format(parseISO(activeCycle.start_date), 'd MMM yyyy', { locale: id })} •{' '}
-            {formatAreaDisplay(
-              activeCycle.field_area,
-              activeCycle.area_input_value,
-              activeCycle.area_input_unit
-            )}{' '}
-            • <span className="font-semibold text-stone-600">{methodLabel}</span>
-          </p>
+      <header className="space-y-3 pt-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-600 truncate">
+              {activeCycle.field_name ? `${activeCycle.field_name} • ` : ''}Siklus Aktif
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-black text-stone-900 leading-tight truncate">
+              {variety?.name}
+            </h1>
+            <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
+              {format(parseISO(activeCycle.start_date), 'd MMM yyyy', { locale: id })} •{' '}
+              {formatAreaDisplay(
+                activeCycle.field_area,
+                activeCycle.area_input_value,
+                activeCycle.area_input_unit
+              )}{' '}
+              • <span className="font-semibold text-stone-600">{methodLabel}</span>
+            </p>
+          </div>
+          <button
+            onClick={onStartNew}
+            className="shrink-0 flex h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+            title="Tambah Petak / Siklus Baru"
+          >
+            <Plus size={15} />
+            <span>Petak Baru</span>
+          </button>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
           <button
             onClick={onOpenJournal}
-            className="flex items-center gap-1.5 rounded-xl bg-white border border-stone-200 px-3 py-2 text-xs font-bold text-stone-600 hover:bg-stone-50"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white border border-stone-200 px-3 text-xs font-bold text-stone-700 hover:bg-stone-50"
             title="Buka Jurnal Sawah"
           >
-            <NotebookPen size={14} className="text-emerald-600" /> Jurnal
+            <NotebookPen size={14} className="text-emerald-600 shrink-0" />
+            <span>Jurnal</span>
           </button>
           <button
             onClick={() => setIsEditOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-white border border-stone-200 px-3 py-2 text-xs font-bold text-stone-600 hover:bg-stone-50"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white border border-stone-200 px-3 text-xs font-bold text-stone-700 hover:bg-stone-50"
             title="Edit Petak / Siklus"
           >
-            <Pencil size={14} /> Edit
+            <Pencil size={14} className="shrink-0" />
+            <span>Edit</span>
           </button>
           <button
             onClick={() => setIsHarvestOpen(true)}
-            className="flex items-center gap-1.5 rounded-xl bg-amber-100 border border-amber-200 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-200"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-amber-100 border border-amber-200 px-3 text-xs font-bold text-amber-900 hover:bg-amber-200"
             title="Catat Panen atau Tutup Siklus"
           >
-            <PackageCheck size={14} /> Panen / Tutup
-          </button>
-          <button
-            onClick={onStartNew}
-            className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
-            title="Tambah Petak / Siklus Baru"
-          >
-            <Plus size={14} /> Petak Baru
+            <PackageCheck size={14} className="shrink-0" />
+            <span>Panen</span>
           </button>
         </div>
       </header>
@@ -255,20 +264,10 @@ export default function Dashboard({
           </div>
 
           <div className="shrink-0 flex flex-col items-center drop-shadow-lg">
-            {metrics.phaseStatus === 'upcoming' ? (
-              <div className="flex flex-col items-center">
-                <div className="w-28 h-36 flex items-center justify-center">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white/15 text-emerald-100">
-                    <CalendarClock size={40} />
-                  </div>
-                </div>
-                <span className="text-xs font-black uppercase tracking-[0.2em] text-emerald-200">
-                  Persiapan
-                </span>
-              </div>
-            ) : (
-              <RicePlantIllustration progress={metrics.progress} />
-            )}
+            <RicePlantIllustration
+              progress={metrics.progress}
+              isUpcoming={metrics.phaseStatus === 'upcoming'}
+            />
           </div>
         </div>
       </div>
